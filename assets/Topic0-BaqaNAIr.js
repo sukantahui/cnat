@@ -1,0 +1,72 @@
+import{b as s,j as e}from"./vendor-react-core-B-R9HE-Z.js";import{T as f}from"./TeacherSukantaHui-B4pvtV7J.js";import{F as p}from"./FAQTemplate-16IfroqC.js";import{P as L}from"./PlainTextPrint-C6NaUtnE.js";import{E as A}from"./EditableCCodeBlock-D9fKez7r.js";import{A as v,a as w,c as V,b as j,i as d,d as m,m as u,g as F}from"./avlShared-DDxySpOe.js";import{bn as y,t as B,aR as T,bi as E,o as S,p as C,a1 as H}from"./vendor-icons-JkhsCBm6.js";import"./vendor-monaco-COHU6k20.js";import"./vendor-router-ucIMXqhS.js";const O=[{id:1,level:"basic",question:"Who invented the AVL Tree and in what year?",shortAnswer:"Georgy Adelson-Velsky and Evgenii Landis in 1962.",explanation:"It was the first self-balancing binary search tree data structure ever invented.",hint:"Think of the letters A-V-L."},{id:2,level:"basic",question:"What is the exact Balance Factor formula and what values are valid in an AVL Tree?",shortAnswer:"BF(N) = height(N->left) - height(N->right), valid ONLY when BF is -1, 0, or +1.",explanation:"If |BF| >= 2 at any node, the AVL invariant is violated and a rotation is required.",hint:"Absolute difference between left and right subtree heights <= 1."},{id:3,level:"moderate",question:"What is the minimum number of nodes required to construct a valid AVL Tree of height 4 (using 1-based levels)?",shortAnswer:"7 nodes! Formula: N(h) = N(h-1) + N(h-2) + 1 -> N(1)=1, N(2)=2, N(3)=4, N(4)=7.",explanation:"Notice N(h) = F(h+2) - 1 where F is the Fibonacci sequence.",hint:"Root (1) + MinAVL(h-1) + MinAVL(h-2)."},{id:4,level:"moderate",question:"Why does caching `int height;` inside `AVLNode` matter instead of calling recursive height calculation?",shortAnswer:"Cached height gives O(1) BF lookup keeping insert/delete O(log N); naive recursive recalculation degrades every insert to O(N).",explanation:"If you recursively traverse both subtrees at each ancestor, a single insert visits O(N) nodes.",hint:"Leaf starts at height=1 and ancestors update via `1 + max(lh, rh)`."},{id:5,level:"basic",question:"If a node has `BF = +2`, which side is taller?",shortAnswer:"The LEFT subtree is taller by 2 levels (Left-Heavy).",explanation:"Because BF = H(Left) - H(Right), positive means left-heavy and negative means right-heavy.",hint:"Positive = Left taller; Negative = Right taller."},{id:6,level:"moderate",question:"What is the tight worst-case upper bound on the height of an AVL tree with N nodes?",shortAnswer:"h <= 1.44 * log2(N + 2) - 0.328 (roughly 1.44x the ideal binary log height).",explanation:"Derived directly from N(h) >= phi^h / sqrt(5), proving AVL height never degrades to O(N).",hint:"Connected to the golden ratio phi = 1.618!"},{id:7,level:"basic",question:"If leaf height is defined as 0, what MUST height(NULL) return?",shortAnswer:"-1 (so 1 + max(-1, -1) = 0 for a leaf).",explanation:"Returning 0 for BOTH NULL and leaf makes parents miscompute height.",hint:"Never mix NULL=0 with Leaf=0!"},{id:8,level:"moderate",question:"Can an AVL Tree have a Balance Factor of +1 at EVERY internal node simultaneously?",shortAnswer:"YES — that exact configuration produces the Minimum-Node Fibonacci AVL Tree!",explanation:"Making every ancestor's left subtree 1 level taller than its right subtree minimizes node count while staying legal.",hint:"Try h=3 -> 4 nodes, h=4 -> 7 nodes!"},{id:9,level:"basic",question:"Is every valid AVL Tree also a valid Binary Search Tree?",shortAnswer:"YES — AVL adds balance constraints ON TOP of standard BST ordering (Left < Root < Right).",explanation:"AVL rotations are carefully designed so they never violate Inorder BST sorting.",hint:"AVL = Balanced BST."},{id:10,level:"moderate",question:"On paper, in what order should you compute node heights & BFs when checking an AVL tree?",shortAnswer:"Bottom-up (Postorder: Leaves first, then parents up to Root)!",explanation:"Leaves always have height = 1 (or 0) and BF = 0; each parent just adds 1 to its taller child's height.",hint:"Start at leaves where H=1, BF=0."}],I=`================================================================================
+TOPIC 0: AVL FUNDAMENTALS, BALANCE FACTOR & FIBONACCI MINIMUM NODES PROOF
+================================================================================
+1. WHAT IS AN AVL TREE?
+   Named after Adelson-Velsky and Landis (1962), an AVL Tree is a Self-Balancing
+   Binary Search Tree where for EVERY node N:
+     Balance Factor(N) = Height(N->left) - Height(N->right)  in  {-1, 0, +1}
+
+2. HEIGHT CONVENTIONS (NEVER MIX THESE TWO!):
+   • Convention A (Standard C): height(NULL) = 0, Leaf height = 1
+   • Convention B (Edge Count): height(NULL) = -1, Leaf height = 0
+   Both produce the EXACT SAME Balance Factors!
+
+3. FIBONACCI MINIMUM NODES BOUND:
+   Smallest AVL tree of height h has N(h) nodes:
+     N(0) = 0, N(1) = 1, N(2) = 2, N(3) = 4, N(4) = 7, N(5) = 12, N(6) = 20...
+     Recurrence: N(h) = 1 + N(h-1) + N(h-2)
+   Solving this Fibonacci recurrence proves:
+     h < 1.44 * log2(N + 2) - 0.328  =>  Height is STRICTLY O(log N)!
+================================================================================
+`,N=`/*
+ * Topic 0: AVL Fundamentals, Balance Factor & Minimum Nodes Proof
+ * Coder & AccoTax, Barrackpore | Mentor: Sukanta Hui
+ */
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct AVLNode {
+    int key;
+    int height;          /* Leaf = 1, NULL = 0 */
+    struct AVLNode *left;
+    struct AVLNode *right;
+} AVLNode;
+
+int height(AVLNode *n) { return n ? n->height : 0; }
+int getBalance(AVLNode *n) { return n ? height(n->left) - height(n->right) : 0; }
+
+AVLNode *newNode(int key) {
+    AVLNode *n = (AVLNode *)malloc(sizeof(AVLNode));
+    n->key = key; n->height = 1; n->left = n->right = NULL;
+    return n;
+}
+
+/* Minimum-node Fibonacci AVL builder: N(h) = N(h-1) + N(h-2) + 1 */
+AVLNode *buildMinAVL(int h, int *counter) {
+    if (h <= 0) return NULL;
+    if (h == 1) return newNode((*counter)++ * 10);
+    AVLNode *left = buildMinAVL(h - 1, counter);
+    AVLNode *root = newNode((*counter)++ * 10);
+    AVLNode *right = buildMinAVL(h - 2, counter);
+    root->left = left;
+    root->right = right;
+    int lh = height(left), rh = height(right);
+    root->height = 1 + (lh > rh ? lh : rh);
+    return root;
+}
+
+void printBF(AVLNode *r) {
+    if (!r) return;
+    printBF(r->left);
+    printf("Node %2d | Height=%d | BF=%+d\\n", r->key, r->height, getBalance(r));
+    printBF(r->right);
+}
+
+int main(void) {
+    int c = 1;
+    AVLNode *fib4 = buildMinAVL(4, &c);
+    printf("=== Minimum-Node AVL Tree (Height 4 -> 7 Nodes) ===\\n");
+    printBF(fib4);
+    return 0;
+}
+`,h=[{id:"bal",label:"Perfect AVL (7 Nodes)",note:"Every node has BF = 0. Ideal log2 height!",build:()=>[50,30,70,20,40,60,80].reduce((t,a)=>d(t,a),null)},{id:"fib4",label:"Fibonacci Min-AVL (h=4, 7 Nodes)",note:"Every internal node has BF = +1. Smallest possible valid AVL of height 4!",build:()=>m(4)},{id:"fib5",label:"Fibonacci Min-AVL (h=5, 12 Nodes)",note:"N(5) = N(4) + N(3) + 1 = 7 + 4 + 1 = 12 nodes.",build:()=>m(5)},{id:"unbal_left",label:"Unbalanced BST (LL Violation)",note:"Root 50 has Left Height = 2, Right Height = 0 -> BF = +2 (NOT AVL!).",build:()=>[50,30,20].reduce((t,a)=>d(t,a),null)},{id:"unbal_deep",label:"Subtree Violation at Node 30",note:"Root 50 has BF = +1 (OK), BUT child 30 has BF = +2! Check EVERY node.",build:()=>u(50,[30,20,10].reduce((t,a)=>d(t,a),null),u(70))}];function c(t){return t?Math.abs(F(t))>1?!1:c(t.left)&&c(t.right):!0}function Y(){const[t,a]=s.useState("fib4"),[x,g]=s.useState(!0),[r,b]=s.useState(!1),l=s.useMemo(()=>h.find(n=>n.id===t)||h[0],[t]),i=s.useMemo(()=>l.build(),[l]),o=s.useMemo(()=>c(i),[i]);return e.jsxs("div",{className:"min-h-screen bg-slate-950 text-slate-100 py-8 px-4 sm:px-6 lg:px-10 space-y-12",children:[e.jsxs("header",{className:"max-w-6xl mx-auto rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950/60 border border-teal-500/30 p-7 sm:p-10 shadow-2xl space-y-4",children:[e.jsxs("div",{className:"flex flex-wrap gap-2 text-xs font-mono",children:[e.jsx("span",{className:"px-3 py-1 rounded-full bg-teal-500/15 border border-teal-400/40 text-teal-300 font-bold",children:"AVL SELF-BALANCING TREES · TOPIC 0"}),e.jsx("span",{className:"px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-bold",children:"BALANCE FACTOR · FIBONACCI HEIGHT PROOF"})]}),e.jsxs("h1",{className:"text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white",children:["AVL Fundamentals, ",e.jsx("span",{className:"text-teal-400",children:"Balance Factor"})," & Height Bounds"]}),e.jsxs("p",{className:"text-slate-300 text-sm sm:text-base max-w-3xl leading-relaxed",children:["Plain BSTs degrade into slow ",e.jsx("code",{className:"text-rose-300 font-mono",children:"O(N)"})," chains when sorted data arrives. Invented by ",e.jsx("strong",{children:"Adelson-Velsky & Landis (1962)"}),", AVL Trees enforce ",e.jsx("code",{className:"text-teal-300 font-mono",children:"|BF| <= 1"})," at every node, mathematically guaranteeing ",e.jsx("code",{className:"text-emerald-300 font-mono",children:"O(log N)"})," height forever."]}),e.jsx(v,{current:0})]}),e.jsxs("section",{className:"max-w-6xl mx-auto bg-slate-900/70 border border-teal-500/30 rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl",children:[e.jsxs("div",{className:"flex flex-wrap items-center justify-between gap-3",children:[e.jsxs("h2",{className:"text-2xl font-bold text-white flex items-center gap-2",children:[e.jsx(y,{className:"w-6 h-6 text-teal-400"})," Interactive Balance Factor & AVL Detector"]}),e.jsxs("label",{className:"flex items-center gap-2 text-xs font-mono bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 cursor-pointer",children:[e.jsx("input",{type:"checkbox",checked:x,onChange:n=>g(n.target.checked),className:"accent-teal-400"}),"Show Subtree Heights (h=...)"]})]}),e.jsx("div",{className:"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2",children:h.map(n=>e.jsx("button",{type:"button",onClick:()=>a(n.id),className:`text-left p-3 rounded-xl border text-xs transition ${t===n.id?"bg-teal-950/60 border-teal-400 text-white font-bold":"bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-600"}`,children:n.label},n.id))}),e.jsxs("div",{className:"grid grid-cols-1 lg:grid-cols-12 gap-5 items-start",children:[e.jsx("div",{className:"lg:col-span-8 bg-slate-950 border border-slate-800 rounded-2xl p-4",children:e.jsx(w,{tree:i,showBF:!0,showHeight:x})}),e.jsxs("div",{className:"lg:col-span-4 space-y-4 text-xs",children:[e.jsxs("div",{className:`p-4 rounded-2xl border space-y-2 ${o?"bg-emerald-950/30 border-emerald-500/40":"bg-rose-950/30 border-rose-500/40"}`,children:[e.jsxs("div",{className:"flex items-center gap-2 font-bold text-sm",children:[o?e.jsx(B,{className:"w-5 h-5 text-emerald-400"}):e.jsx(T,{className:"w-5 h-5 text-rose-400"}),e.jsx("span",{className:o?"text-emerald-300":"text-rose-300",children:o?"VALID AVL TREE":"AVL VIOLATION DETECTED!"})]}),e.jsx("p",{className:"text-slate-300 leading-relaxed",children:l.note})]}),e.jsxs("div",{className:"bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2 font-mono",children:[e.jsx("div",{className:"text-teal-300 font-bold",children:"Formula: BF(N) = H(Left) - H(Right)"}),e.jsxs("div",{className:"flex justify-between",children:[e.jsx("span",{children:"Nodes (N):"}),e.jsx("strong",{className:"text-white",children:V(i)})]}),e.jsxs("div",{className:"flex justify-between",children:[e.jsx("span",{children:"Height (h):"}),e.jsx("strong",{className:"text-amber-300",children:j(i)})]}),e.jsx("div",{className:"text-slate-400 text-[11px] pt-1",children:"Fibonacci Lower Bound: N(h) = N(h-1) + N(h-2) + 1"})]})]})]})]}),e.jsxs("section",{className:"max-w-6xl mx-auto bg-gradient-to-br from-slate-900 to-amber-950/25 border border-amber-500/30 rounded-3xl p-6 sm:p-8 space-y-4",children:[e.jsxs("div",{className:"flex flex-wrap items-center justify-between gap-2",children:[e.jsxs("h2",{className:"text-2xl font-bold text-white flex items-center gap-2",children:[e.jsx(E,{className:"w-6 h-6 text-amber-400"})," Pen & Paper Bottom-Up BF Calculation + Exam Question"]}),e.jsxs("button",{type:"button",onClick:()=>b(n=>!n),className:"px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold flex items-center gap-1.5",children:[r?e.jsx(S,{className:"w-4 h-4"}):e.jsx(C,{className:"w-4 h-4"}),r?"Hide Exam Proof":"Show Exam Proof"]})]}),e.jsxs("p",{className:"text-xs sm:text-sm text-slate-300 leading-relaxed",children:[e.jsx("strong",{children:"3-Step Pencil Rule:"})," (1) Write ",e.jsx("code",{className:"font-mono text-emerald-300",children:"H=1, BF=0"})," next to every leaf. (2) Move upward row-by-row: parent ",e.jsx("code",{className:"font-mono",children:"H = 1 + max(HL, HR)"}),". (3) Subtract ",e.jsx("code",{className:"font-mono",children:"BF = HL - HR"})," (use ",e.jsx("code",{className:"font-mono",children:"0"})," for missing child).",e.jsx("br",{}),e.jsx("strong",{children:"Exam Drill:"})," Calculate the minimum & maximum nodes in an AVL tree of height ",e.jsx("strong",{children:"h = 5"})," (1-based)."]}),r&&e.jsxs("div",{className:"bg-slate-950/90 border border-emerald-500/30 rounded-2xl p-4 text-xs font-mono text-emerald-300 space-y-1",children:[e.jsx("div",{children:"Min Nodes: N(1)=1, N(2)=2, N(3)=4, N(4)=7, N(5)=7+4+1 = 12 nodes!"}),e.jsx("div",{children:"Max Nodes (Full Binary Tree): 2^5 - 1 = 31 nodes!"})]})]}),e.jsxs("section",{className:"max-w-6xl mx-auto space-y-4",children:[e.jsxs("h2",{className:"text-2xl font-bold text-teal-400 flex items-center gap-2",children:[e.jsx(H,{className:"w-6 h-6"})," C Code: Height Caching & Fibonacci AVL"]}),e.jsx(A,{code:N,initialCode:N,title:"avl_fundamentals_bf_demo.c"})]}),e.jsx("section",{className:"max-w-6xl mx-auto",children:e.jsx(p,{title:"Topic 0: AVL Fundamentals & BF Mastery (10 Questions)",subtitle:"Test BF calculations, height conventions, and Fibonacci bounds",questions:O})}),e.jsx("section",{className:"max-w-6xl mx-auto",children:e.jsx(L,{content:I,title:"AVL Topic 0: Fundamentals & Balance Factor Note",downloadFileName:"AVL_Topic0_Fundamentals_Note.txt"})}),e.jsx("section",{className:"max-w-6xl mx-auto",children:e.jsx(f,{topicName:"AVL Fundamentals & Balance Factor",mentorAdvice:"Always compute heights bottom-up from leaves when checking an AVL tree on paper. Never mix NULL=0 and Leaf=0 in the same proof!"})})]})}export{Y as default};
