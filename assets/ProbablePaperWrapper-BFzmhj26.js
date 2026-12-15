@@ -1,0 +1,1 @@
+import{j as a}from"./vendor-react-core-Ba_IschW.js";import{J as e}from"./JavaQuestionPaperTemplate-BsudHXqy.js";function n({paper:o}){const r={name:"Coder & AccoTax",address:"Barrackpore, Kolkata",logo:"/logo.png"};return a.jsx("div",{className:"container mx-auto py-8",children:a.jsx(e,{data:o,isLoggedIn:!0,organizationDetails:r})})}export{n as P};
