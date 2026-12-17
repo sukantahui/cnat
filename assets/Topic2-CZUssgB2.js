@@ -1,1 +1,0 @@
-import{j as t}from"./vendor-react-core-Ba_IschW.js";import{G as o}from"./GateSyllabusTopicPage-CPW9hBRa.js";import{g as r}from"./cTopicHelper-CooeSWQf.js";import"./TeacherSukantaHui-D-JmsjbK.js";import"./vendor-icons-DhXH8U71.js";import"./PlainTextPrint-She3ui1D.js";import"./vendor-router-C2szsW0N.js";function u(){return t.jsx(o,{data:r(2)})}export{u as default};
