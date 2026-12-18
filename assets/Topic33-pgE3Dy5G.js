@@ -1,1 +1,0 @@
-import{j as o}from"./vendor-react-core-Ba_IschW.js";import{C as t}from"./CnatCodeArena-DIyyyltV.js";import"./vendor-monaco-7aIJuND0.js";import"./vendor-icons-DdfzmWoK.js";import"./vendor-router-C2szsW0N.js";function m(){return o.jsx(t,{moduleSlug:"011_003_cnatcode-stacks-queues-and-monotonic-patterns",topicIndex:33})}export{m as default};

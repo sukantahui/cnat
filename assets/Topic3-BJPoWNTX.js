@@ -1,1 +1,0 @@
-import{j as t}from"./vendor-react-core-Ba_IschW.js";import{C as o}from"./CnatCodeArena-DIyyyltV.js";import"./vendor-monaco-7aIJuND0.js";import"./vendor-icons-DdfzmWoK.js";import"./vendor-router-C2szsW0N.js";function p(){return t.jsx(o,{moduleSlug:"011_005_cnatcode-graphs-trees-and-backtracking",topicIndex:3})}export{p as default};

@@ -1,1 +1,0 @@
-import{j as o}from"./vendor-react-core-Ba_IschW.js";import{C as r}from"./CnatCodeArena-DIyyyltV.js";import"./vendor-monaco-7aIJuND0.js";import"./vendor-icons-DdfzmWoK.js";import"./vendor-router-C2szsW0N.js";function a(){return o.jsx(r,{moduleSlug:"011_004_cnatcode-dynamic-programming-and-greedy",topicIndex:16})}export{a as default};

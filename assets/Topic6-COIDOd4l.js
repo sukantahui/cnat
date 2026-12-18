@@ -1,1 +1,0 @@
-import{j as t}from"./vendor-react-core-Ba_IschW.js";import{P as o}from"./PracticeEngine-zcdCP0n1.js";import{q as i}from"./intro-to-tallyprime-test-DNBjFLMp.js";import"./CodeBlockGeneral-BTsXKU1b.js";import"./vendor-prism-COBEp15Y.js";function m(){return t.jsx(o,{title:"Module Test – Tally Accounting Basic",questions:i,testId:"c_foundation_test_100"})}export{m as default};
